@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: ml-feature-engine
+server:
+  port: ${PORT:8080}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+feature-engine:
+  registry-store: ${FEATURE_ENGINE_REGISTRY_STORE:in-memory}
+  online-store: ${FEATURE_ENGINE_ONLINE_STORE:in-memory}
+  execution:
+    adapter: ${FEATURE_ENGINE_EXECUTION_ADAPTER:local}

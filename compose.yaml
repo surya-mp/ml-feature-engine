@@ -1,0 +1,14 @@
+services:
+  feature-engine:
+    build: .
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      FEATURE_ENGINE_EXECUTION_ADAPTER: "${FEATURE_ENGINE_EXECUTION_ADAPTER:-local}"
+      FEATURE_ENGINE_ONLINE_STORE: "${FEATURE_ENGINE_ONLINE_STORE:-in-memory}"
+      FEATURE_ENGINE_OFFLINE_STORE: "${FEATURE_ENGINE_OFFLINE_STORE:-iceberg}"
+    healthcheck:
+      test: ["CMD", "sh", "-c", "wget -qO- http://localhost:8080/actuator/health >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10

@@ -1,0 +1,27 @@
+# Copy values into your deployment configuration or secret manager. Do not commit credentials.
+feature-engine:
+  registry-store: postgres          # in-memory | postgres
+  online-store: cassandra           # in-memory | cassandra
+  execution:
+    adapter: livy                   # local | livy | flink; select the runtime for this deployment
+    spark-livy-url: ${SPARK_LIVY_URL}
+    flink-rest-url: ${FLINK_REST_URL}
+    job-jar: ${FEATURE_JOB_JAR}
+    flink-jar-id: ${FLINK_JAR_ID}
+    job-class: io.yourorg.features.FeatureJob
+  cassandra:
+    host: ${CASSANDRA_HOST}
+    port: ${CASSANDRA_PORT:9042}
+    local-datacenter: ${CASSANDRA_DATACENTER:datacenter1}
+    keyspace: feature_engine
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+  endpoints:
+    iceberg-catalog-url: ${ICEBERG_CATALOG_URL}
+    embedding-service-url: ${EMBEDDING_SERVICE_URL}
+    model-inference-url: ${MODEL_INFERENCE_URL}
+spring:
+  datasource:
+    url: ${POSTGRES_JDBC_URL}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}

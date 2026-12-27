@@ -1,0 +1,5 @@
+# Use with compose.yaml after `mvn package` to avoid downloading the Maven builder image.
+services:
+  feature-engine:
+    build:
+      dockerfile: Dockerfile.runtime

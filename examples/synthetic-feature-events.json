@@ -1,0 +1,15 @@
+[
+  {"entity": "customer", "entityId": "customer-001", "eventTimestamp": "2026-01-14T08:15:00Z", "values": {"customer_30d_spend": 97.50, "customer_order_count": 2}},
+  {"entity": "customer", "entityId": "customer-001", "eventTimestamp": "2026-01-15T09:42:00Z", "values": {"customer_last_order_channel": "mobile"}},
+  {"entity": "customer", "entityId": "customer-001", "eventTimestamp": "2026-01-15T09:55:00Z", "values": {"customer_7d_sessions": 8}},
+  {"entity": "customer", "entityId": "customer-001", "eventTimestamp": "2026-01-15T10:00:00Z", "values": {"customer_30d_spend": 128.50, "customer_order_count": 3}},
+
+  {"entity": "customer", "entityId": "customer-002", "eventTimestamp": "2026-01-13T14:20:00Z", "values": {"customer_30d_spend": 42.25, "customer_order_count": 1}},
+  {"entity": "customer", "entityId": "customer-002", "eventTimestamp": "2026-01-15T08:31:00Z", "values": {"customer_7d_sessions": 2}},
+  {"entity": "customer", "entityId": "customer-002", "eventTimestamp": "2026-01-15T08:35:00Z", "values": {"customer_last_order_channel": "web"}},
+
+  {"entity": "customer", "entityId": "customer-003", "eventTimestamp": "2026-01-14T18:05:00Z", "values": {"customer_30d_spend": 210.00, "customer_order_count": 5}},
+  {"entity": "customer", "entityId": "customer-003", "eventTimestamp": "2026-01-15T07:20:00Z", "values": {"customer_7d_sessions": 12}},
+  {"entity": "customer", "entityId": "customer-003", "eventTimestamp": "2026-01-15T09:18:00Z", "values": {"customer_last_order_channel": "store"}},
+  {"entity": "customer", "entityId": "customer-003", "eventTimestamp": "2026-01-15T10:10:00Z", "values": {"customer_30d_spend": 265.00, "customer_order_count": 6}}
+]

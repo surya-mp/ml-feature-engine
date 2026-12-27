@@ -1,0 +1,9 @@
+.git/
+.mvn/repository/
+.idea/
+.vscode/
+python/__pycache__/
+**/__pycache__/
+*.py[cod]
+*.log
+coverage/
