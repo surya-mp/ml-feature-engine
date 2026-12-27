@@ -15,5 +15,6 @@ management:
 feature-engine:
   registry-store: ${FEATURE_ENGINE_REGISTRY_STORE:in-memory}
   online-store: ${FEATURE_ENGINE_ONLINE_STORE:in-memory}
+  materialization-store: ${FEATURE_ENGINE_MATERIALIZATION_STORE:in-memory}
   execution:
     adapter: ${FEATURE_ENGINE_EXECUTION_ADAPTER:local}

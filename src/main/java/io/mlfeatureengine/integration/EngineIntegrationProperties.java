@@ -7,12 +7,14 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class EngineIntegrationProperties {
     private String registryStore = "in-memory";
     private String onlineStore = "in-memory";
+    private String materializationStore = "in-memory";
     private final Execution execution = new Execution();
     private final Cassandra cassandra = new Cassandra();
     private final Kafka kafka = new Kafka();
     private final Endpoints endpoints = new Endpoints();
     public String getRegistryStore() { return registryStore; } public void setRegistryStore(String v) { registryStore = v; }
     public String getOnlineStore() { return onlineStore; } public void setOnlineStore(String v) { onlineStore = v; }
+    public String getMaterializationStore() { return materializationStore; } public void setMaterializationStore(String v) { materializationStore = v; }
     public Execution getExecution() { return execution; } public Cassandra getCassandra() { return cassandra; }
     public Kafka getKafka() { return kafka; } public Endpoints getEndpoints() { return endpoints; }
     public static class Execution {

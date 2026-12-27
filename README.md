@@ -129,6 +129,10 @@ The core adapters are now provided and disabled by default. [examples/integratio
 
 Use an external execution setting only when its job artifact implements the engine’s materialization arguments. A Spark/Flink feature job remains your computation code; the engine submits and tracks it, rather than reimplementing either distributed runtime. The HTTP embedding/inference bridges are deliberately optional, preserving the project boundary around training and inference runtimes.
 
+## Core engine semantics
+
+The local engine now enforces a backend-neutral DSL (`sum`, `count`, `count_distinct`, `avg`, `min`, `max` with a time window, plus `last_value` by timestamp), validates compatible result types, and produces dependency-ordered logical plans. Its local offline store is append-only, versioned, event-time aware, and idempotent by materialization commit. `POST /v1/datasets/execute` executes real as-of lookups against that store; `POST /v1/consistency/check` compares those offline values against online values and timestamps. These semantics form the contract that the Iceberg, Spark, Flink, and Cassandra deployments must preserve.
+
 For real integrations, add implementations of `ExecutionAdapter` and `OnlineStore`; keep credentials out of code and inject only secret references/configuration. An Iceberg offline-store adapter and a PostgreSQL-backed registry should preserve the existing domain contracts so client code stays unchanged.
 
 ## Repository layout
