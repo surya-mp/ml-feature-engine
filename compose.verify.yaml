@@ -1,0 +1,54 @@
+services:
+  verify-engine:
+    build: .
+    image: ml-feature-engine-verify-engine:local
+    ports: ["127.0.0.1::8080"]
+    environment:
+      JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2 -Xmx384m
+      SPRING_PROFILES_ACTIVE: docker-integration
+      FEATURE_ENGINE_OFFLINE_STORE: iceberg
+      FEATURE_ENGINE_ONLINE_STORE: cassandra
+      FEATURE_ENGINE_CASSANDRA_HOST: cassandra
+      FEATURE_ENGINE_CASSANDRA_KEYSPACE: fe_verify
+      FEATURE_ENGINE_REGISTRY_STORE: postgres
+      FEATURE_ENGINE_MATERIALIZATION_STORE: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/feature_engine
+      SPRING_DATASOURCE_USERNAME: feature_engine
+      SPRING_DATASOURCE_PASSWORD: feature_engine_local_only
+  verify-flink:
+    image: fe-verify-flink:local
+    build: ./flink-job
+    command: standalone-job --job-classname io.mlfeatureengine.flink.FeatureStreamJob
+    environment:
+      JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
+      FEATURE_ENGINE_URL: http://${COMPOSE_PROJECT_NAME}-verify-engine-1:8080
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_TOPIC: ${VERIFY_TOPIC:-verify-orders}
+      KAFKA_DLQ_TOPIC: ${VERIFY_TOPIC:-verify-orders}-dlq
+      FLINK_GROUP_ID: ${VERIFY_TOPIC:-verify-orders}
+      FLINK_CHECKPOINT_INTERVAL_MS: "5000"
+      MATERIALIZATION_JOB_ID: ${MATERIALIZATION_JOB_ID:-}
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: ${COMPOSE_PROJECT_NAME}-verify-flink-1
+        jobmanager.memory.process.size: 768m
+        parallelism.default: 1
+  verify-worker:
+    image: fe-verify-flink:local
+    command: taskmanager
+    environment:
+      JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: ${COMPOSE_PROJECT_NAME}-verify-flink-1
+        taskmanager.memory.process.size: 960m
+        taskmanager.memory.managed.size: 64m
+        taskmanager.memory.network.min: 32m
+        taskmanager.memory.network.max: 32m
+        taskmanager.numberOfTaskSlots: 1
+  verify-spark:
+    image: apache/spark@sha256:0d4eebff1893f01a24ba1a45c3ee12705264ea5030aef9155547f7062ede0387
+    volumes:
+      - ./spark-job:/jobs:ro
+networks:
+  default:
+    external: true
+    name: ${VERIFY_NETWORK:-ml-feature-engine_default}

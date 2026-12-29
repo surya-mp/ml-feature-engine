@@ -1,12 +1,14 @@
 package io.mlfeatureengine.offline;
 
 import org.springframework.stereotype.Component;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** Local Iceberg-compatible semantics: append-only event-time values with commit-level idempotency. */
 @Component
+@ConditionalOnProperty(name = "feature-engine.offline-store", havingValue = "in-memory", matchIfMissing = true)
 public class InMemoryOfflineStore implements OfflineStore {
     private final Map<String, FeatureValue> values = new ConcurrentHashMap<>();
     public void write(Collection<FeatureValue> incoming) {

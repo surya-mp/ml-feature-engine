@@ -1,7 +1,7 @@
 package io.mlfeatureengine.integration.registry;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -10,7 +10,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import javax.sql.DataSource;
 
 @Configuration
-@ConditionalOnProperty(name = "feature-engine.registry-store", havingValue = "postgres")
+@ConditionalOnExpression("'${feature-engine.registry-store:in-memory}' == 'postgres' or '${feature-engine.materialization-store:in-memory}' == 'postgres' or '${feature-engine.offline-store:in-memory}' == 'iceberg'")
 class PostgresConfiguration {
     @Bean DataSource registryDataSource(@Value("${spring.datasource.url}") String url,
                                         @Value("${spring.datasource.username}") String username,

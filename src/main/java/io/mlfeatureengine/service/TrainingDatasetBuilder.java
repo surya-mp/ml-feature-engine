@@ -42,7 +42,9 @@ public class TrainingDatasetBuilder {
             if (request.missingValuePolicy() == MissingValuePolicy.DROP_ROW && asOf.size() != request.features().size()) { dropped++; continue; }
             java.util.Map<String, Object> values = new java.util.HashMap<>(); java.util.Map<String, Instant> timestamps = new java.util.HashMap<>();
             for (String feature : request.features()) { var value = asOf.get(feature); values.put(feature, value == null ? null : value.value()); timestamps.put(feature, value == null ? null : value.eventTimestamp()); }
-            rows.add(new TrainingRow(event.entityId(), event.eventTimestamp(), event.label(), java.util.Collections.unmodifiableMap(values), java.util.Collections.unmodifiableMap(timestamps)));
+            Object label = event.label();
+            if (label == null && request.label() != null) label = offline.history(request.entity(), event.entityId(), "__label__" + request.label(), event.eventTimestamp(), event.labelTimestamp() == null ? Instant.now() : event.labelTimestamp()).stream().findFirst().map(io.mlfeatureengine.offline.FeatureValue::value).orElse(null);
+            rows.add(new TrainingRow(event.entityId(), event.eventTimestamp(), label, java.util.Collections.unmodifiableMap(values), java.util.Collections.unmodifiableMap(timestamps)));
         }
         return new TrainingDataset(List.copyOf(rows), dropped);
     }

@@ -19,6 +19,13 @@ public class SparkLivyExecutionAdapter implements ExecutionAdapter {
     public String name() { return "spark-livy"; }
     public void submit(MaterializationJob job, List<FeatureDefinition> features) {
         require(cfg.getSparkLivyUrl(), "feature-engine.execution.spark-livy-url"); require(cfg.getJobJar(), "feature-engine.execution.job-jar");
+        if (cfg.getJobJar().endsWith(".py")) {
+            require(cfg.getEngineUrl(), "feature-engine.execution.engine-url");
+            require(cfg.getSourcePath(), "feature-engine.execution.source-path");
+            RestClient.create(cfg.getSparkLivyUrl()).post().uri("/batches").body(Map.of("file",cfg.getJobJar(),
+                "args",List.of(cfg.getEngineUrl(),job.id(),cfg.getSourcePath()))).retrieve().toBodilessEntity();
+            return;
+        }
         RestClient.create(cfg.getSparkLivyUrl()).post().uri("/batches").body(Map.of("file", cfg.getJobJar(),
                 "className", cfg.getJobClass() == null ? "io.mlfeatureengine.jobs.FeatureMaterializationJob" : cfg.getJobClass(),
                 "args", List.of(job.id(), job.start().toString(), job.end().toString(), String.join(",", job.features()), Boolean.toString(job.backfill())))).retrieve().toBodilessEntity();

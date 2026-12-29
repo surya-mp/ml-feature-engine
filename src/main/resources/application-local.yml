@@ -1,0 +1,10 @@
+feature-engine:
+  endpoints:
+    iceberg-catalog-url: http://localhost:8181
+  iceberg:
+    warehouse: s3://warehouse/
+    s3-endpoint: http://localhost:4566
+    s3-access-key-id: ${FEATURE_ENGINE_ICEBERG_S3_ACCESS_KEY_ID:test}
+    s3-secret-access-key: ${FEATURE_ENGINE_ICEBERG_S3_SECRET_ACCESS_KEY:test}
+    region: us-east-1
+    namespace: feature_engine

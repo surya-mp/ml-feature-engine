@@ -1,0 +1,3 @@
+{"eventId":"order-001","source":"events.orders","entity":"customer","entityId":"customer-001","eventTimestamp":"2026-01-15T09:00:00Z","values":{"amount":97.5,"order_id":"o-1","channel":"mobile"}}
+{"eventId":"order-002","source":"events.orders","entity":"customer","entityId":"customer-001","eventTimestamp":"2026-01-15T10:00:00Z","values":{"amount":31.0,"order_id":"o-2","channel":"mobile"}}
+{"eventId":"session-001","source":"events.sessions","entity":"customer","entityId":"customer-001","eventTimestamp":"2026-01-15T09:55:00Z","values":{"session_id":"s-1"}}

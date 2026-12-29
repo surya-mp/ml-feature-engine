@@ -1,0 +1,61 @@
+services:
+  feature-engine:
+    environment:
+      SPRING_PROFILES_ACTIVE: docker-integration
+      FEATURE_ENGINE_OFFLINE_STORE: iceberg
+    depends_on:
+      postgres:
+        condition: service_started
+      localstack:
+        condition: service_healthy
+      iceberg-rest:
+        condition: service_healthy
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: feature_engine
+      POSTGRES_USER: feature_engine
+      POSTGRES_PASSWORD: feature_engine_local_only
+    ports: ["5432:5432"]
+  cassandra:
+    image: cassandra:5.0
+    mem_limit: 1536m
+    environment:
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 100M
+    ports: ["9042:9042"]
+  localstack:
+    # Pin the Community image: newer "latest" releases can require a LocalStack Cloud login.
+    image: localstack/localstack:3.8.1
+    environment:
+      SERVICES: s3
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+    ports: ["4566:4566"]
+    volumes:
+      - ./scripts/localstack-init-iceberg.sh:/etc/localstack/init/ready.d/10-create-iceberg-bucket.sh:ro
+  iceberg-rest:
+    image: apache/iceberg-rest-fixture:latest
+    environment:
+      CATALOG_WAREHOUSE: s3://warehouse/
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_REGION: us-east-1
+      S3_ENDPOINT: http://localstack:4566
+      CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
+      CATALOG_S3_ENDPOINT: http://localstack:4566
+      CATALOG_S3_PATH__STYLE__ACCESS: "true"
+    depends_on: [localstack]
+    ports: ["8181:8181"]
+  prometheus:
+    image: prom/prometheus:latest
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+    depends_on: [feature-engine]
+  grafana:
+    image: grafana/grafana-oss:latest
+    ports: ["3000:3000"]
+    depends_on: [prometheus]

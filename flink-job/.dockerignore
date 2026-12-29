@@ -1,0 +1,5 @@
+target/
+.mvn/repository/
+.env
+.env.*
+*.log

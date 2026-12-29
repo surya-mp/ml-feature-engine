@@ -1,0 +1,53 @@
+services:
+  kafka:
+    image: apache/kafka:3.9.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+  kafka-init:
+    image: apache/kafka:3.9.0
+    depends_on: [kafka]
+    command: >
+      bash -ec 'until /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list >/dev/null 2>&1; do sleep 2; done;
+      /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic feature-events --partitions 1 --replication-factor 1;
+      /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic feature-events-dlq --partitions 1 --replication-factor 1'
+  flink-jobmanager:
+    image: flink:1.20-java17
+    command: jobmanager
+    ports:
+      - "8081:8081"
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-jobmanager
+        state.checkpoints.dir: file:///opt/flink/checkpoints
+  flink-taskmanager:
+    # Use the same image as the standalone JobManager so user-code and connector JARs
+    # are available to every task slot.
+    image: ml-feature-engine-flink-feature-job:latest
+    command: taskmanager
+    depends_on: [flink-feature-job]
+    environment:
+      FLINK_PROPERTIES: |
+        # The standalone-job service owns this local test cluster's JobManager.
+        jobmanager.rpc.address: flink-feature-job
+        taskmanager.numberOfTaskSlots: 2
+  flink-feature-job:
+    build: ./flink-job
+    command: standalone-job --job-classname io.mlfeatureengine.flink.FeatureStreamJob
+    depends_on: [kafka-init, feature-engine]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_TOPIC: feature-events
+      FEATURE_ENGINE_URL: http://feature-engine:8080
+      FLINK_GROUP_ID: ml-feature-engine
+      KAFKA_DLQ_TOPIC: feature-events-dlq
+      # Set by scripts/run-streaming-e2e.ps1 after it submits the materialization.
+      MATERIALIZATION_JOB_ID: ${MATERIALIZATION_JOB_ID:-}
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: flink-feature-job

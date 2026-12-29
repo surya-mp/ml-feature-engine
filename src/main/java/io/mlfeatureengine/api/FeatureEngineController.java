@@ -4,6 +4,7 @@ import io.mlfeatureengine.domain.Contracts.*;
 import io.mlfeatureengine.domain.FeatureDefinition;
 import io.mlfeatureengine.service.*;
 import io.mlfeatureengine.consistency.ConsistencyService;
+import io.mlfeatureengine.execution.LocalFeatureExecutionEngine;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -17,14 +18,20 @@ public class FeatureEngineController {
     private final MaterializationManager materializations; private final TrainingDatasetBuilder datasets;
     private final FeatureServingService serving;
     private final ConsistencyService consistency;
+    private final LabelService labels;
+    private final LocalFeatureExecutionEngine execution;
     public FeatureEngineController(FeatureRegistry registry, ComputationPlanner planner, MaterializationManager materializations,
-                                   TrainingDatasetBuilder datasets, FeatureServingService serving, ConsistencyService consistency) {
-        this.registry = registry; this.planner = planner; this.materializations = materializations; this.datasets = datasets; this.serving = serving; this.consistency = consistency;
+                                   TrainingDatasetBuilder datasets, FeatureServingService serving, ConsistencyService consistency, LabelService labels, LocalFeatureExecutionEngine execution) {
+        this.registry = registry; this.planner = planner; this.materializations = materializations; this.datasets = datasets; this.serving = serving; this.consistency = consistency; this.labels = labels; this.execution = execution;
     }
     @PostMapping("/entities") @ResponseStatus(HttpStatus.CREATED)
     public EntityDefinition registerEntity(@Valid @RequestBody EntityDefinition entity) { return registry.register(entity); }
     @PostMapping("/labels") @ResponseStatus(HttpStatus.CREATED)
     public LabelDefinition registerLabel(@Valid @RequestBody LabelDefinition label) { return registry.register(label); }
+    @PutMapping("/labels/{name}/values") @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void writeLabel(@PathVariable String name, @Valid @RequestBody WriteLabelRequest request) { if (!name.equals(request.label())) throw new IllegalArgumentException("Path and body label must match"); labels.write(request); }
+    @PostMapping("/events") @ResponseStatus(HttpStatus.ACCEPTED)
+    public EventIngestResult ingest(@Valid @RequestBody SourceEvent event) { return execution.ingest(event); }
     @PostMapping("/features") @ResponseStatus(HttpStatus.CREATED)
     public FeatureDefinition registerFeature(@Valid @RequestBody FeatureDefinition feature) { return registry.register(feature); }
     @GetMapping("/features") public List<FeatureDefinition> listFeatures(@RequestParam(required = false) String query, @RequestParam(required = false) String entity,
@@ -35,7 +42,9 @@ public class FeatureEngineController {
     @PostMapping("/materializations") @ResponseStatus(HttpStatus.ACCEPTED)
     public MaterializationJob materialize(@Valid @RequestBody MaterializationRequest request) { return materializations.submit(request); }
     @GetMapping("/materializations/{id}") public MaterializationJob materialization(@PathVariable String id) { return materializations.get(id); }
-    @PostMapping("/materializations/{id}/cancel") public MaterializationJob cancel(@PathVariable String id) { return materializations.transition(id, JobStatus.FAILED); }
+    @GetMapping("/materializations") public java.util.List<MaterializationJob> materializations() { return materializations.jobs(); }
+    @PostMapping("/materializations/{id}/cancel") public MaterializationJob cancel(@PathVariable String id) { return materializations.cancel(id); }
+    @PostMapping("/materializations/{id}/retry") public MaterializationJob retry(@PathVariable String id) { return materializations.retry(id); }
     @PutMapping("/materializations/{id}/checkpoint") public Checkpoint checkpoint(@PathVariable String id, @RequestBody Checkpoint checkpoint) { return materializations.checkpoint(id, checkpoint.sourceOffset(), checkpoint.watermark()); }
     @GetMapping("/materializations/{id}/checkpoint") public Checkpoint checkpoint(@PathVariable String id) { return materializations.checkpoint(id).orElseThrow(() -> new java.util.NoSuchElementException("Checkpoint not found: " + id)); }
     @PostMapping("/datasets") public DatasetPlan dataset(@Valid @RequestBody DatasetRequest request) { return datasets.build(request); }

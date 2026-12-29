@@ -20,7 +20,7 @@ public class ComputationPlanner {
         java.util.LinkedHashMap<String, FeatureDefinition> ordered = new java.util.LinkedHashMap<>();
         java.util.HashSet<String> visiting = new java.util.HashSet<>();
         requestedFeatures.forEach(name -> resolve(name, ordered, visiting));
-        return new LogicalFeaturePlan(ordered.values().stream().map(f -> new LogicalFeaturePlan.LogicalNode(f.name(), f.version(), expressions.parse(f.expression()), f.dependencies(), f.entity(), f.valueType())).toList());
+        return new LogicalFeaturePlan(ordered.values().stream().map(f -> new LogicalFeaturePlan.LogicalNode(f.name(), f.version(), expressions.parse(f.expression()), f.dependencies(), f.entity(), f.valueType(), f.sources())).toList());
     }
     private void resolve(String name, java.util.LinkedHashMap<String, FeatureDefinition> ordered, java.util.Set<String> visiting) {
         if (ordered.containsKey(name)) return; if (!visiting.add(name)) throw new IllegalArgumentException("Cyclic feature dependency: " + name);

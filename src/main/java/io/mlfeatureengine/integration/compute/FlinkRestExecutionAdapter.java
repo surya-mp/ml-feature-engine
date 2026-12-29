@@ -20,7 +20,7 @@ public class FlinkRestExecutionAdapter implements ExecutionAdapter {
     public void submit(MaterializationJob job, List<FeatureDefinition> features) {
         require(cfg.getFlinkRestUrl(), "feature-engine.execution.flink-rest-url"); require(cfg.getFlinkJarId(), "feature-engine.execution.flink-jar-id");
         RestClient.create(cfg.getFlinkRestUrl()).post().uri("/jars/{jarId}/run", cfg.getFlinkJarId()).body(Map.of(
-                "entryClass", cfg.getJobClass() == null ? "io.mlfeatureengine.jobs.FeatureStreamingJob" : cfg.getJobClass(),
+                "entryClass", cfg.getJobClass() == null ? "io.mlfeatureengine.flink.FeatureStreamJob" : cfg.getJobClass(),
                 "programArgsList", List.of(job.id(), job.start().toString(), job.end().toString(), String.join(",", job.features()), Boolean.toString(job.backfill())))).retrieve().toBodilessEntity();
     }
     private void require(String value, String name) { if (value == null || value.isBlank()) throw new IllegalStateException("Missing " + name); }

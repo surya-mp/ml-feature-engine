@@ -15,6 +15,14 @@ management:
 feature-engine:
   registry-store: ${FEATURE_ENGINE_REGISTRY_STORE:in-memory}
   online-store: ${FEATURE_ENGINE_ONLINE_STORE:in-memory}
+  offline-store: ${FEATURE_ENGINE_OFFLINE_STORE:in-memory}
   materialization-store: ${FEATURE_ENGINE_MATERIALIZATION_STORE:in-memory}
   execution:
     adapter: ${FEATURE_ENGINE_EXECUTION_ADAPTER:local}
+  grpc:
+    enabled: ${FEATURE_ENGINE_GRPC_ENABLED:false}
+    port: ${FEATURE_ENGINE_GRPC_PORT:9090}
+  iceberg:
+    warehouse: ${FEATURE_ENGINE_ICEBERG_WAREHOUSE:s3://warehouse/}
+    s3-endpoint: ${FEATURE_ENGINE_ICEBERG_S3_ENDPOINT:http://localhost:4566}
+    namespace: ${FEATURE_ENGINE_ICEBERG_NAMESPACE:feature_engine}

@@ -17,7 +17,7 @@ public final class Contracts {
                                          @NotNull Instant end, boolean backfill) { }
     public record MaterializationJob(String id, List<String> features, String runner, Instant start,
                                      Instant end, boolean backfill, JobStatus status, Instant createdAt) { }
-    public enum JobStatus { PLANNED, SUBMITTED, SUCCEEDED, FAILED }
+    public enum JobStatus { PLANNED, SUBMITTED, SUCCEEDED, FAILED, CANCELLED }
     public record Checkpoint(String jobId, String sourceOffset, Instant watermark, Instant recordedAt) { }
     public record DatasetRequest(@NotBlank String entity, @NotBlank String entitySource,
                                  @NotBlank String eventTimestampColumn, @NotBlank String label,
@@ -25,7 +25,7 @@ public final class Contracts {
     public record DatasetPlan(String id, String offlineTable, String pointInTimeSql, List<String> features,
                               String label, Instant createdAt) { }
     public record TrainingEvent(@NotBlank String entityId, @NotNull Instant eventTimestamp, Object label, Instant labelTimestamp) { }
-    public record DatasetExecutionRequest(@NotBlank String entity, @NotEmpty List<String> features,
+    public record DatasetExecutionRequest(@NotBlank String entity, String label, @NotEmpty List<String> features,
                                           @NotEmpty List<TrainingEvent> events, MissingValuePolicy missingValuePolicy) { }
     public enum MissingValuePolicy { KEEP_NULLS, DROP_ROW }
     public record TrainingRow(String entityId, Instant eventTimestamp, Object label, Map<String, Object> features,
@@ -35,6 +35,11 @@ public final class Contracts {
                                 Map<String, Instant> featureTimestamps) { }
     public record WriteVectorRequest(@NotBlank String entity, @NotBlank String entityId,
                                      @NotEmpty Map<String, Object> values, Instant eventTimestamp) { }
+    public record WriteLabelRequest(@NotBlank String entity, @NotBlank String entityId, @NotBlank String label,
+                                    Object value, @NotNull Instant eventTimestamp) { }
+    public record SourceEvent(@NotBlank String eventId, @NotBlank String source, @NotBlank String entity,
+                              @NotBlank String entityId, @NotNull Instant eventTimestamp, @NotEmpty Map<String, Object> values) { }
+    public record EventIngestResult(String eventId, boolean duplicate, List<String> materializedFeatures) { }
     public record BatchFeatureRequest(@NotBlank String entity, @NotEmpty List<String> entityIds, List<String> features) { }
     public record QualityReport(String feature, int version, Instant latestEventTimestamp, String status,
                                 String detail) { }

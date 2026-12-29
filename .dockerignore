@@ -1,5 +1,11 @@
 .git/
 .mvn/repository/
+**/.mvn/repository/
+target/
+**/target/
+.env
+.env.*
+!.env.example
 .idea/
 .vscode/
 python/__pycache__/
